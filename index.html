@@ -232,8 +232,12 @@
     import { getFirestore, collection, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
+      apiKey: "AIzaSyCo51ec6yiKX-_lVH7DJGKNbiA1vmWw6yw",
+      authDomain: "uzmini-vardu.firebaseapp.com",
       projectId: "uzmini-vardu",
-      // Pievieno savas pilnās Firebase atslēgas, ja tās vēl nav šeit
+      storageBucket: "uzmini-vardu.firebasestorage.app",
+      messagingSenderId: "792235062152",
+      appId: "1:792235062152:web:a11ec29e6db4c1ec25003d"
     };
 
     let db = null;
@@ -506,7 +510,7 @@
           </div>
         `).join("");
       }, () => {
-        leaderboardContent.innerHTML = `<p class="text-center text-slate-400 py-4">Pieslēdz savas Firebase atslēgas, lai redzētu tabulu.</p>`;
+        leaderboardContent.innerHTML = `<p class="text-center text-slate-400 py-4">Neizdevās ielādēt tabulu. Pārbaudi Firestore Rules.</p>`;
       });
     }
 
