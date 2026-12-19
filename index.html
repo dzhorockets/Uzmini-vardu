@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Uzmini vārdu!</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0b1021;
+      color: #f8fafc;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .safe-top-pad {
+      padding-top: calc(env(safe-area-inset-top, 0px) + 68px);
+    }
+
+    .bulb {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      animation: twinkle 2.4s infinite ease-in-out;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(250, 204, 21, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center">
+
+  <!-- Lampiņu virtene -->
+  <div class="fixed top-0 left-0 right-0 z-30 pointer-events-none flex justify-between items-center px-3 pt-4 pb-2 bg-gradient-to-b from-[#0b1021] via-[#0b1021]/90 to-transparent" style="padding-top: calc(env(safe-area-inset-top, 0px) + 14px);">
+    <div class="bulb bg-amber-300 shadow-[0_0_8px_#fcd34d]" style="animation-delay: 0s;"></div>
+    <div class="bulb bg-rose-400 shadow-[0_0_8px_#fb7185]" style="animation-delay: 0.4s;"></div>
+    <div class="bulb bg-emerald-400 shadow-[0_0_8px_#34d399]" style="animation-delay: 0.8s;"></div>
+    <div class="bulb bg-amber-300 shadow-[0_0_8px_#fcd34d]" style="animation-delay: 1.2s;"></div>
+    <div class="bulb bg-sky-400 shadow-[0_0_8px_#38bdf8]" style="animation-delay: 1.6s;"></div>
+    <div class="bulb bg-rose-400 shadow-[0_0_8px_#fb7185]" style="animation-delay: 0.2s;"></div>
+    <div class="bulb bg-emerald-400 shadow-[0_0_8px_#34d399]" style="animation-delay: 0.6s;"></div>
+    <div class="bulb bg-amber-300 shadow-[0_0_8px_#fcd34d]" style="animation-delay: 1.0s;"></div>
+    <div class="bulb bg-rose-400 shadow-[0_0_8px_#fb7185]" style="animation-delay: 1.4s;"></div>
+    <div class="bulb bg-emerald-400 shadow-[0_0_8px_#34d399]" style="animation-delay: 1.8s;"></div>
+    <div class="bulb bg-amber-300 shadow-[0_0_8px_#fcd34d]" style="animation-delay: 0.5s;"></div>
+  </div>
+
+  <!-- Galvenais spēles konteiners -->
+  <main class="max-w-md w-full mx-auto px-4 pb-10 safe-top-pad flex flex-col gap-3">
+
+    <!-- Galvene -->
+    <header class="w-full flex flex-col gap-2">
+      <div>
+        <h1 class="text-2xl font-extrabold text-amber-400 tracking-tight leading-tight">Uzmini vārdu!</h1>
+        <p class="text-[13.5px] leading-snug text-slate-200 font-medium mt-1 text-left">
+          Ieraksti pirmo vārdu, kas ienāk prātā. Mēs apsolām nesmieties... nu, varbūt klusiņām 😁
+        </p>
+      </div>
+
+      <!-- Spēlētāja birka un 3 zeltainas SVG ikonas vienā rindā -->
+      <div class="flex items-center justify-between gap-2 mt-1">
+        <button id="currentPlayerBadge" type="button" title="Mainīt vārdu"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800/90 border border-slate-700/80 text-xs font-semibold text-amber-300 hover:bg-slate-700 active:scale-95 transition">
+          <svg class="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span id="playerNameDisplay">Spēlētājs</span>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <!-- Skaņa -->
+          <button id="soundToggleBtn" type="button" aria-label="Skaņa"
+            class="w-9 h-9 rounded-full bg-slate-800/90 border border-amber-400/30 text-amber-300 flex items-center justify-center hover:bg-slate-700 active:scale-95 transition">
+            <svg id="soundIconOn" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg id="soundIconOff" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+
+          <!-- Rezultātu tabula -->
+          <button id="leaderboardBtn" type="button" aria-label="Rezultātu tabula"
+            class="w-9 h-9 rounded-full bg-slate-800/90 border border-amber-400/30 text-amber-300 flex items-center justify-center hover:bg-slate-700 active:scale-95 transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+          </button>
+
+          <!-- Noteikumi -->
+          <button id="rulesBtn" type="button" aria-label="Noteikumi"
+            class="w-9 h-9 rounded-full bg-slate-800/90 border border-amber-400/30 text-amber-300 flex items-center justify-center hover:bg-slate-700 active:scale-95 transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Statistika + pilna platuma Ieteikums poga -->
+    <section class="w-full bg-slate-900/80 border border-slate-800 rounded-2xl p-3 flex flex-col gap-2.5 shadow-lg">
+      <div class="flex items-center justify-between text-xs font-semibold text-slate-300 px-1">
+        <span>Minējumi: <strong id="guessCount" class="text-white">0</strong></span>
+        <span>Labākais: <strong id="bestRank" class="text-emerald-400">—</strong></span>
+      </div>
+      <button id="hintBtn" type="button"
+        class="w-full py-2.5 rounded-xl bg-amber-950/60 border border-amber-500/40 text-amber-200 text-sm font-semibold hover:bg-amber-900/50 active:scale-[0.98] transition flex items-center justify-center gap-2">
+        <span>💡</span> Ieteikums
+      </button>
+    </section>
+
+    <!-- Ievades lauks -->
+    <form id="guessForm" class="w-full flex gap-2">
+      <input id="guessInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"
+        placeholder="Ieraksti vārdu..."
+        class="flex-1 min-w-0 bg-slate-800/90 border border-slate-600/80 rounded-xl px-4 py-3 text-base text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/70 focus:border-amber-400 transition" />
+      <button id="guessBtn" type="submit"
+        class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-bold text-base shadow-md transition whitespace-nowrap">
+        Minēt
+      </button>
+    </form>
+
+    <!-- Fiksēta augstuma dinamiskā reakciju josla -->
+    <div id="reactionBar"
+      class="w-full min-h-[48px] rounded-xl px-3.5 py-2.5 flex items-center justify-center text-center text-sm font-medium bg-slate-800/60 border border-slate-700/60 text-slate-300 transition-all duration-300">
+      Sāc ar jebkuru vārdu! 🎯
+    </div>
+
+    <!-- Krāsu leģenda -->
+    <div class="w-full flex items-center justify-center gap-4 text-[11px] font-semibold text-slate-400 py-0.5">
+      <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> 1–500</span>
+      <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> 501–3000</span>
+      <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span> 3001+</span>
+    </div>
+
+    <!-- Minējumu saraksts -->
+    <section id="guessesList" class="w-full flex flex-col gap-2 mt-1"></section>
+
+  </main>
+
+  <!-- Vārda ievades logs (#nameModal) -->
+  <div id="nameModal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl p-6 shadow-2xl flex flex-col gap-4">
+      <div class="text-center">
+        <div class="text-3xl mb-2">🎄</div>
+        <h2 class="text-xl font-extrabold text-amber-400">Uzmini vārdu!</h2>
+        <p class="text-xs text-slate-400 mt-1">Ievadi savu vārdu vai iesauku rezultātu tabulai</p>
+      </div>
+      <form id="nameForm" class="flex flex-col gap-3">
+        <input id="nameInput" type="text" maxlength="20" placeholder="Tavs vārds..."
+          class="w-full bg-slate-800 border border-slate-600 rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        <button type="submit"
+          class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-bold text-base transition">
+          Sākt spēli
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Rezultātu tabulas logs -->
+  <div id="leaderboardModal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl p-5 shadow-2xl flex flex-col gap-3 max-h-[80vh]">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <h2 class="text-lg font-bold text-amber-400 flex items-center gap-2">🏆 Rezultātu tabula</h2>
+        <button id="closeLeaderboardBtn" type="button" class="text-slate-400 hover:text-white text-xl leading-none px-1">&times;</button>
+      </div>
+      <div id="leaderboardContent" class="flex flex-col gap-2 overflow-y-auto custom-scrollbar pr-1 text-sm">
+        <p class="text-center text-slate-400 py-4">Ielādē rezultātus...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Noteikumu logs -->
+  <div id="rulesModal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl p-5 shadow-2xl flex flex-col gap-3">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <h2 class="text-lg font-bold text-amber-400">Kā spēlēt?</h2>
+        <button id="closeRulesBtn" type="button" class="text-slate-400 hover:text-white text-xl leading-none px-1">&times;</button>
+      </div>
+      <div class="text-sm text-slate-300 flex flex-col gap-2.5 leading-relaxed">
+        <p>Tavs mērķis ir uzminēt <strong>1 slepeno vārdu</strong> no 100 000 latviešu valodas vārdiem.</p>
+        <p>Jo mazāks skaitlis blakus tavam minējumam, jo tuvāk esi pareizajai atbildei (<strong>#1</strong> ir uzvara!):</p>
+        <ul class="space-y-1 text-xs font-medium bg-slate-800/70 p-3 rounded-xl">
+          <li class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> <strong>#1 – #500:</strong> Ļoti tuvu!</li>
+          <li class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> <strong>#501 – #3000:</strong> Silti, tuvojies</li>
+          <li class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span> <strong>#3001+:</strong> Vēl diezgan tālu</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      projectId: "uzmini-vardu",
+      // Pievieno savas pilnās Firebase atslēgas, ja tās vēl nav šeit
+    };
+
+    let db = null;
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+    } catch (e) {
+      console.warn("Firebase inicializācijas piezīme:", e);
+    }
+
+    // --- Spēles iestatījumi ---
+    const SECRET_WORD = "čiekurs";
+    const STORAGE_KEY_NAME = "uzmini_vardu_player_name";
+    const STORAGE_KEY_GUESSES = "uzmini_vardu_guesses_v1";
+
+    // Semantiskā vārdnīca (jo mazāks skaitlis, jo tuvāk "čiekurs")
+    const WORD_RANKS = {
+      "čiekurs": 1, "ciekurs": 1,
+      "čiekuri": 2, "priedes": 3, "egle": 4, "priede": 5, "skujkoks": 6, "skuja": 7, "skujas": 8,
+      "eglīte": 9, "sveķi": 10, "sēkla": 11, "sēklas": 12, "zars": 14, "zari": 15, "koks": 18,
+      "mežs": 22, "eglājs": 25, "sils": 28, "stumbrs": 32, "miza": 35, "sakne": 40, "lapa": 44,
+      "zīle": 48, "rieksts": 52, "ozols": 55, "bērzs": 60, "daba": 68, "vāvere": 74, "meža": 80,
+      "sūnas": 88, "sēne": 95, "baravika": 102, "gailene": 110, "kastaņa": 120, "augs": 135,
+      "krūms": 148, "ziema": 165, "rudens": 180, "ziemassvētki": 195, "dāvana": 210, "zvaigzne": 240,
+      "sniegs": 265, "zeme": 350, "smiltis": 410, "ūdens": 460, "saule": 485, "mākonis": 510,
+      "zāle": 1890, "puķe": 620, "roze": 780, "bumba": 1120, "svētki": 920
+    };
+
+    // --- 9 emocijzīmēm bagātinātas komentāru kategorijas ---
+    const COMMENTS = {
+      first: [
+        "Interesants sākums! Redzēsim, kur tas aizvedīs 👀",
+        "Pirmais solis sperts! Vēlam veiksmi 🚀",
+        "Labi, ka iesildāmies. Tagad īstā spēle sākas! 🔥"
+      ],
+      duplicate: [
+        "Deja vu! Šis jau ir sarakstā — pamēģini kaut ko jaunu 🔄",
+        "Divreiz viens un tas pats? Vārdu krājums beidzās? 😜",
+        "Šo jau pārbaudījām, rezultāts nav mainījies! 🧐"
+      ],
+      hot: [
+        "DEG! Jau vari just sveķu smaržu! 🔥🌲",
+        "Pavērsies apkārt — tu esi pavisam tuvu! 😱",
+        "Šis ir tik karsts, ka tūlīt uzvārīsies! 🌋"
+      ],
+      close: [
+        "Lieliski! Tavas smadzenes oficiāli ir pamodušās! ⚡",
+        "Ļoti labi! Turies pie šīs domas! 💪",
+        "Oho, silti! Tu jau skaties pareizajā virzienā! 🎯"
+      ],
+      medium: [
+        "Nav slikti, bet līdz uzvarai vēl mazliet jāpačākstina smadzenes 🤔",
+        "Pa vidu — ne silts, ne auksts, gluži kā Latvijas vasara 🌦️",
+        "Jau labāk! Neapstājies! 🚶"
+      ],
+      far: [
+        "Labi, ka šis ir ģimenes pasākums, citādi es tevi nosūtītu mājās 😅",
+        "Tik tālu, ka pat GPS padevās! 🗺️",
+        "Mēģināji trāpīt pa Mēnesi, bet trāpīji pa kaimiņa dārzu 🌙",
+        "Oriģināli... bet pilnīgi garām! 🙈"
+      ],
+      milestone15: [
+        "15 minējumi! Atzīsties — tu tikko sāki rakstīt visu, kas virtuvē uz galda? 🍳",
+        "Neatlaidība ir tava supespēja! 15+ minējumi un turpinām! 🏃"
+      ],
+      milestone30: [
+        "30+ minējumi! Šis jau oficiāli ir maratons! Iedzer ūdeni! 💧🏅",
+        "Leģendāra neatlaidība! Vairāk nekā 30 mēģinājumi! 🗿"
+      ],
+      hints: [
+        "Ieteikums: tas nav nekas no taviem pēdējiem minējumiem... vai varbūt ir? 😉",
+        "Ieteikums: padomā par vārdu, ko tu noteikti neesi ierakstījis! 🧠",
+        "Ieteikums: aizver acis un iedomājies pašu pirmo vārdu. Nē, tas nav tas! 😂",
+        "Ieteikums: pajautā blakussēdētājam — varbūt viņam arī nav ne jausmas 🤷",
+        "Ieteikums: tas ir latviešu valodā. Vairāk neteikšu! 🇱🇻",
+        "Ieteikums: paskaties uz telefonu. Tagad paskaties prom. Domā! 📵"
+      ]
+    };
+
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+    // --- Skaņas efekti (Web Audio API) ---
+    let soundEnabled = true;
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playTone(freq, type = "sine", duration = 0.12) {
+      if (!soundEnabled) return;
+      try {
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    // --- Deterministisks ranga aprēķins ---
+    function hashString(str) {
+      let hash = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        hash ^= str.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return Math.abs(hash);
+    }
+
+    function getWordRank(rawWord) {
+      const w = rawWord.trim().toLowerCase();
+      if (WORD_RANKS[w] !== undefined) return WORD_RANKS[w];
+      const h = hashString(w + "_ciekurs_2026");
+      return 3001 + (h % 95000);
+    }
+
+    function formatNum(n) {
+      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    }
+
+    // --- Stāvoklis ---
+    let playerName = localStorage.getItem(STORAGE_KEY_NAME) || "";
+    let guesses = [];
+    try {
+      guesses = JSON.parse(localStorage.getItem(STORAGE_KEY_GUESSES) || "[]");
+    } catch { guesses = []; }
+
+    // --- DOM elementi ---
+    const nameModal = document.getElementById("nameModal");
+    const nameForm = document.getElementById("nameForm");
+    const nameInput = document.getElementById("nameInput");
+    const playerNameDisplay = document.getElementById("playerNameDisplay");
+    const currentPlayerBadge = document.getElementById("currentPlayerBadge");
+
+    const guessForm = document.getElementById("guessForm");
+    const guessInput = document.getElementById("guessInput");
+    const guessCountEl = document.getElementById("guessCount");
+    const bestRankEl = document.getElementById("bestRank");
+    const reactionBar = document.getElementById("reactionBar");
+    const guessesList = document.getElementById("guessesList");
+    const hintBtn = document.getElementById("hintBtn");
+
+    const soundToggleBtn = document.getElementById("soundToggleBtn");
+    const soundIconOn = document.getElementById("soundIconOn");
+    const soundIconOff = document.getElementById("soundIconOff");
+
+    const leaderboardBtn = document.getElementById("leaderboardBtn");
+    const leaderboardModal = document.getElementById("leaderboardModal");
+    const closeLeaderboardBtn = document.getElementById("closeLeaderboardBtn");
+    const leaderboardContent = document.getElementById("leaderboardContent");
+
+    const rulesBtn = document.getElementById("rulesBtn");
+    const rulesModal = document.getElementById("rulesModal");
+    const closeRulesBtn = document.getElementById("closeRulesBtn");
+
+    // --- Reakciju joslas attēlošana ---
+    function setReaction(text, styleClass = "bg-slate-800/60 border-slate-700/60 text-slate-300", isVictory = false) {
+      reactionBar.className = `w-full min-h-[48px] rounded-xl px-3.5 py-2.5 flex flex-col items-center justify-center text-center text-sm font-medium border transition-all duration-300 animate-fade-in ${styleClass}`;
+      if (isVictory) {
+        reactionBar.innerHTML = `
+          <div class="font-bold text-amber-300 text-sm sm:text-base">UZVARA! Tu to paveici! Apsveicam čempionu! 🏆🎉🥳</div>
+          <div class="flex items-center justify-center gap-3 mt-2">
+            <svg class="w-12 h-12 drop-shadow-lg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M32 6C24 14 14 26 16 42C18 52 24 58 32 58C40 58 46 52 48 42C50 26 40 14 32 6Z" fill="#78350F" stroke="#F59E0B" stroke-width="2.5"/>
+              <path d="M22 22C26 26 38 26 42 22" stroke="#D97706" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M18 32C24 38 40 38 46 32" stroke="#D97706" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M19 44C25 49 39 49 45 44" stroke="#D97706" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M32 10V56" stroke="#451A03" stroke-width="1.5" stroke-dasharray="4 4"/>
+            </svg>
+            <span class="text-5xl leading-none">🌲</span>
+          </div>
+        `;
+      } else {
+        reactionBar.textContent = text;
+      }
+    }
+
+    // --- Saraksta renderēšana ---
+    function renderGuesses(latestWord = null) {
+      const sorted = [...guesses].sort((a, b) => a.rank - b.rank);
+      guessCountEl.textContent = guesses.length;
+
+      if (sorted.length > 0) {
+        const best = sorted[0].rank;
+        bestRankEl.textContent = `#${formatNum(best)}`;
+        bestRankEl.className = best <= 500 ? "text-emerald-400" : best <= 3000 ? "text-amber-400" : "text-rose-400";
+      } else {
+        bestRankEl.textContent = "—";
+        bestRankEl.className = "text-slate-400";
+      }
+
+      guessesList.innerHTML = sorted.map(item => {
+        const isLatest = latestWord && item.word.toLowerCase() === latestWord.toLowerCase();
+        const borderHighlight = isLatest ? "ring-2 ring-amber-400" : "";
+        let barColor = "bg-rose-900/70";
+        let badgeColor = "text-rose-300";
+        let widthPct = Math.max(6, Math.min(100, 100 - (Math.log10(item.rank) / 5) * 90));
+
+        if (item.rank === 1) {
+          barColor = "bg-emerald-600/80";
+          badgeColor = "text-amber-300";
+          widthPct = 100;
+        } else if (item.rank <= 500) {
+          barColor = "bg-emerald-700/70";
+          badgeColor = "text-emerald-300";
+        } else if (item.rank <= 3000) {
+          barColor = "bg-amber-700/60";
+          badgeColor = "text-amber-300";
+        }
+
+        const displayWord = item.word.charAt(0).toUpperCase() + item.word.slice(1);
+        return `
+          <div class="relative w-full overflow-hidden rounded-xl bg-slate-900/90 border border-slate-700/80 ${borderHighlight} transition-all">
+            <div class="absolute inset-y-0 left-0 ${barColor} opacity-60 transition-all duration-500" style="width: ${widthPct}%"></div>
+            <div class="relative z-10 w-full flex items-center justify-between gap-4 px-4 py-3 text-sm font-semibold">
+              <span class="text-white truncate">${displayWord}</span>
+              <span class="${badgeColor} font-mono whitespace-nowrap">#${formatNum(item.rank)}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // --- Firebase saglabāšana ---
+    async function saveScoreToFirebase() {
+      if (!db || !playerName || guesses.length === 0) return;
+      const bestRank = Math.min(...guesses.map(g => g.rank));
+      const docId = playerName.toLowerCase().replace(/[^a-z0-9āčēģīķļņšūž]/gi, "_");
+      try {
+        await setDoc(doc(db, "scores", docId), {
+          name: playerName,
+          count: guesses.length,
+          bestRank: bestRank,
+          won: bestRank === 1,
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (e) {
+        console.warn("Neizdevās saglabāt Firebase:", e);
+      }
+    }
+
+    // --- Reāllaika rezultātu tabula ---
+    if (db) {
+      onSnapshot(collection(db, "scores"), (snapshot) => {
+        const items = [];
+        snapshot.forEach(d => items.push(d.data()));
+        items.sort((a, b) => {
+          if (a.won !== b.won) return a.won ? -1 : 1;
+          if (a.bestRank !== b.bestRank) return a.bestRank - b.bestRank;
+          return a.count - b.count;
+        });
+
+        if (items.length === 0) {
+          leaderboardContent.innerHTML = `<p class="text-center text-slate-400 py-4">Vēl nav rezultātu. Esi pirmais!</p>`;
+          return;
+        }
+
+        leaderboardContent.innerHTML = items.map((p, idx) => `
+          <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-800/80 border border-slate-700/70">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-xs font-bold text-slate-400 w-5">${p.won ? "🏆" : (idx + 1) + "."}</span>
+              <span class="font-semibold text-white truncate">${p.name}</span>
+            </div>
+            <span class="text-xs font-mono ${p.won ? "text-emerald-400" : "text-amber-300"} whitespace-nowrap">
+              ${p.count}x • #${formatNum(p.bestRank)}
+            </span>
+          </div>
+        `).join("");
+      }, () => {
+        leaderboardContent.innerHTML = `<p class="text-center text-slate-400 py-4">Pieslēdz savas Firebase atslēgas, lai redzētu tabulu.</p>`;
+      });
+    }
+
+    // --- Notikumu klausītāji ---
+    function openNameModal() {
+      nameInput.value = playerName;
+      nameModal.classList.remove("hidden");
+      nameModal.classList.add("flex");
+      setTimeout(() => nameInput.focus(), 100);
+    }
+
+    function closeNameModal() {
+      nameModal.classList.add("hidden");
+      nameModal.classList.remove("flex");
+    }
+
+    if (!playerName) {
+      openNameModal();
+    } else {
+      playerNameDisplay.textContent = playerName;
+    }
+
+    currentPlayerBadge.addEventListener("click", openNameModal);
+
+    nameForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = nameInput.value.trim();
+      if (!val) return;
+      playerName = val;
+      localStorage.setItem(STORAGE_KEY_NAME, playerName);
+      playerNameDisplay.textContent = playerName;
+      closeNameModal();
+      saveScoreToFirebase();
+    });
+
+    guessForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const raw = guessInput.value.trim();
+      if (!raw) return;
+      guessInput.value = "";
+
+      const lower = raw.toLowerCase();
+      if (guesses.some(g => g.word.toLowerCase() === lower)) {
+        playTone(220, "sawtooth", 0.12);
+        setReaction(pick(COMMENTS.duplicate), "bg-amber-950/60 border-amber-500/40 text-amber-200");
+        renderGuesses(lower);
+        return;
+      }
+
+      const rank = getWordRank(lower);
+      guesses.push({ word: raw, rank });
+      localStorage.setItem(STORAGE_KEY_GUESSES, JSON.stringify(guesses));
+      renderGuesses(lower);
+      saveScoreToFirebase();
+
+      if (rank === 1) {
+        playTone(523.25, "triangle", 0.15);
+        setTimeout(() => playTone(659.25, "triangle", 0.15), 140);
+        setTimeout(() => playTone(783.99, "triangle", 0.28), 280);
+        setReaction("", "bg-gradient-to-r from-emerald-950/90 via-emerald-900/80 to-amber-950/90 border-amber-400/70 shadow-lg", true);
+      } else if (guesses.length === 1) {
+        playTone(440, "sine", 0.1);
+        setReaction(pick(COMMENTS.first), "bg-slate-800/80 border-slate-600 text-slate-200");
+      } else if (guesses.length >= 30 && guesses.length % 5 === 0) {
+        playTone(300, "sine", 0.12);
+        setReaction(pick(COMMENTS.milestone30), "bg-purple-950/60 border-purple-500/40 text-purple-200");
+      } else if (guesses.length >= 15 && guesses.length % 5 === 0) {
+        playTone(330, "sine", 0.12);
+        setReaction(pick(COMMENTS.milestone15), "bg-indigo-950/60 border-indigo-500/40 text-indigo-200");
+      } else if (rank <= 50) {
+        playTone(620, "triangle", 0.14);
+        setReaction(pick(COMMENTS.hot), "bg-emerald-950/80 border-emerald-400/60 text-emerald-200");
+      } else if (rank <= 500) {
+        playTone(520, "sine", 0.12);
+        setReaction(pick(COMMENTS.close), "bg-emerald-950/60 border-emerald-500/40 text-emerald-200");
+      } else if (rank <= 3000) {
+        playTone(390, "sine", 0.12);
+        setReaction(pick(COMMENTS.medium), "bg-amber-950/60 border-amber-500/40 text-amber-200");
+      } else {
+        playTone(250, "sine", 0.12);
+        setReaction(pick(COMMENTS.far), "bg-rose-950/60 border-rose-500/40 text-rose-200");
+      }
+    });
+
+    hintBtn.addEventListener("click", () => {
+      playTone(480, "sine", 0.1);
+      setReaction(pick(COMMENTS.hints), "bg-amber-950/60 border-amber-500/40 text-amber-200");
+    });
+
+    soundToggleBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundIconOn.classList.toggle("hidden", !soundEnabled);
+      soundIconOff.classList.toggle("hidden", soundEnabled);
+    });
+
+    leaderboardBtn.addEventListener("click", () => {
+      leaderboardModal.classList.remove("hidden");
+      leaderboardModal.classList.add("flex");
+    });
+    closeLeaderboardBtn.addEventListener("click", () => {
+      leaderboardModal.classList.add("hidden");
+      leaderboardModal.classList.remove("flex");
+    });
+
+    rulesBtn.addEventListener("click", () => {
+      rulesModal.classList.remove("hidden");
+      rulesModal.classList.add("flex");
+    });
+    closeRulesBtn.addEventListener("click", () => {
+      rulesModal.classList.add("hidden");
+      rulesModal.classList.remove("flex");
+    });
+
+    // Sākotnējā renderēšana
+    renderGuesses();
+    if (guesses.some(g => g.rank === 1)) {
+      setReaction("", "bg-gradient-to-r from-emerald-950/90 via-emerald-900/80 to-amber-950/90 border-amber-400/70 shadow-lg", true);
+    }
+  </script>
+</body>
+</html>
